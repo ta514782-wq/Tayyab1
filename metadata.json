@@ -1,0 +1,6 @@
+{
+  "name": "SALES STORE — Interactive DBMS & Retail Analytics Platform",
+  "description": "Multi-store retail inventory, sales, and interactive PostgreSQL DBMS learning platform for COMP 351 at CASPAM, BZU Multan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
