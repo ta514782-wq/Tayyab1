@@ -1,6 +1,8 @@
-import { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
+import pg, { type Pool as PoolInstance, type PoolClient, type QueryResult, type QueryResultRow } from 'pg';
 
-let pool: Pool | null = null;
+const { Pool } = pg;
+
+let pool: PoolInstance | null = null;
 let lastUrl: string | undefined = undefined;
 
 function shouldUseSsl(connectionString: string): boolean {
@@ -18,15 +20,32 @@ function shouldUseSsl(connectionString: string): boolean {
   return !lower.includes('localhost') && !lower.includes('127.0.0.1');
 }
 
-export function isDbConfigured(): boolean {
-  return Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL.trim().length > 0);
+function getDatabaseUrl(): string | undefined {
+  const candidates = [
+    process.env.DATABASE_URL,
+    process.env.POSTGRES_URL,
+    process.env.NEON_DATABASE_URL,
+    process.env.STORAGE_DATABASE_URL,
+    process.env.STORAGE_POSTGRES_URL,
+    process.env.POSTGRES_PRISMA_URL,
+    process.env.POSTGRES_URL_NON_POOLING,
+  ];
+  for (const raw of candidates) {
+    const trimmed = raw?.trim();
+    if (trimmed) return trimmed;
+  }
+  return undefined;
 }
 
-export function getPool(): Pool {
-  const url = process.env.DATABASE_URL?.trim();
+export function isDbConfigured(): boolean {
+  return Boolean(getDatabaseUrl());
+}
+
+export function getPool(): PoolInstance {
+  const url = getDatabaseUrl();
   if (!url) {
     throw new Error(
-      'DATABASE_URL environment variable is not configured. Set your Neon PostgreSQL connection string in server environment secrets.'
+      'DATABASE_URL environment variable is not configured. Set your Neon PostgreSQL connection string in Vercel Project Settings → Environment Variables (or server Secrets) and redeploy.'
     );
   }
 
@@ -104,7 +123,7 @@ export async function getDbHealth(): Promise<DbHealthResult> {
       tableCount: 0,
       hasFnPlaceSale: false,
       error:
-        'DATABASE_URL is not configured in server environment variables. Add your Neon PostgreSQL connection string in Secrets or .env.',
+        'DATABASE_URL is not configured in server environment variables. In Vercel, add DATABASE_URL (and JWT_SECRET) under Project Settings → Environment Variables, then redeploy.',
     };
   }
 
